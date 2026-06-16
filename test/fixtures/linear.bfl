@@ -1,0 +1,5 @@
+flow LR
+pool org "Organization"
+  lane main "Main"
+
+main.start(Start) --> main.t1[First step] --> main.t2[Second step] --> main.end(Finish)

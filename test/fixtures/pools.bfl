@@ -1,0 +1,15 @@
+flow LR
+pool org "Organization"
+  lane sales "Sales"
+  lane ops   "Operations"
+  lane fin   "Finance"
+pool cust "Customer"   :blackbox
+pool sup  "Supplier"  :blackbox
+pool bank "Bank"       :blackbox
+
+sales.start(Request) --> ops.do[Processing] --> fin.pay[Payment] --> sales.end(Done)
+
+sales.start -.->|request| cust.req
+ops.do -.->|order| sup.order
+fin.pay -.->|payment| bank.tx
+bank.tx -.->|confirmation| fin.pay

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BFL — BPMN Flow Language</title>
+  </head>
+  <body>
+    <!-- UI shell — see spec/09-render.md (intro §9 UI MVP). -->
+    <div id="app">
+      <textarea
+        id="bfl-input"
+        spellcheck="false"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        aria-label="BFL source code"
+      ></textarea>
+      <div id="split">
+        <div id="canvas-wrap">
+          <div id="canvas"></div>
+          <div id="debug-overlay" hidden aria-label="Debug overlay of computed regions"></div>
+        </div>
+      </div>
+      <div id="errors" aria-live="polite"></div>
+      <textarea id="coords-out" readonly hidden aria-label="Shape coordinates after manual drag"></textarea>
+      <div id="toolbar">
+        <label class="step-ctl" for="example-picker">Example
+          <select id="example-picker" aria-label="Select BFL example"></select>
+        </label>
+        <button id="btn-render" type="button">Render</button>
+        <button id="btn-coords" type="button" title="Export coordinates of dragged shapes">Coordinates</button>
+        <button id="btn-export" type="button">Export .bpmn</button>
+        <label class="step-ctl">Step&nbsp;⇆
+          <input id="step-h" type="number" step="10" inputmode="numeric" aria-label="Horizontal step" />
+        </label>
+        <label class="step-ctl">Step&nbsp;⇅
+          <input id="step-v" type="number" step="10" inputmode="numeric" aria-label="Vertical step" />
+        </label>
+        <label class="step-ctl"><input id="dbg" type="checkbox" /> Debug</label>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+flow LR
+pool comp "Request handling"
+  lane disp "Dispatcher"
+  lane fin  "Finance"
+  lane tech "Tech support"
+  lane qual "Quality control"
+  lane docs "Records"
+
+disp.start(Start) --> disp.sort[Classify the request] --> disp.g{Request type?}
+disp.g -->|billing question| fin.pay[Forward to finance]
+disp.g -->|technical failure| tech.fix[Forward to tech support]
+disp.g -->|customer complaint| qual.claim[Forward to quality]
+disp.g -->|document request| docs.prep[Prepare documents]
+disp.g -->|other request| disp.manual[Handle manually]

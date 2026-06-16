@@ -1,0 +1,8 @@
+flow LR
+pool org "Organization"
+  lane main "Main"
+pool ext "External participant" :blackbox
+
+main.start(Start) --> main.send[Send a request] --> main.end(End)
+main.send -.->|request| ext.in
+ext.out -.->|response| main.send

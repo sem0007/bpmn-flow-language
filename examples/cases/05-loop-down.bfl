@@ -1,0 +1,9 @@
+flow LR
+pool comp "Loop with return downward"
+  lane top "Approval"
+  lane bot "Execution"
+
+top.start(Start) --> bot.do[Do the work] --> top.check[Approve the result]
+top.check --> top.g{Result approved?}
+top.g -->|no, redo| bot.do
+top.g -->|yes, accept| top.done(Completed)

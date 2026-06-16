@@ -1,0 +1,11 @@
+flow LR
+pool comp "Spine crosses a loop channel"
+  lane a "Source"
+  lane mid "Middle"
+  lane c "Target"
+
+a.start(Start) --> a.s1[Source 1] --> a.s2[Source 2] --> c.hub[Target hub]
+mid.m1[Node M1] --> mid.m2[Node M2] --> mid.g{Repeat M1?}
+mid.g -->|no, go back to M1| mid.m1
+mid.g -->|yes, next| mid.m3[Node M3]
+a.s1 --> mid.m1

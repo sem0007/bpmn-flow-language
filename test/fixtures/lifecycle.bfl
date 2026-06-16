@@ -1,0 +1,28 @@
+flow LR
+pool org "Our organization"
+  lane mgmt   "Management"
+  lane tender "Tender / estimation"
+  lane pto    "Engineering"
+  lane site   "Production / foreman"
+pool zak "Customer / contractor" :blackbox
+pool sk  "Site control / supervision"  :blackbox
+
+tender.start(Lead / tender) --> mgmt.go[Decide on participation] --> tender.vk[Receive documents]
+tender.vk --> tender.obj[Take off quantities] --> tender.price[Price it] --> tender.kp[Estimate and quote]
+tender.kp --> mgmt.appr[Approve the price] --> tender.gtype{Deal type?}
+tender.gtype -->|public order| tender.gos[Submit to the platform]
+tender.gtype -->|commercial| mgmt.neg[Negotiations]
+tender.gos --> tender.gres{Result?}
+mgmt.neg --> tender.gres
+tender.gres -->|not won| tender.lost(Not won):terminate
+tender.gres -->|won| mgmt.sign[Sign the contract] --> mgmt.contract(Contract signed)
+mgmt.contract --> pto.rd[Incoming inspection of drawings] --> pto.ppr[Work plan and dispatch]
+pto.ppr --> site.smr[Construction logs]
+site.smr --> pto.aosr[Prepare acceptance records] --> pto.gate{Section closed?}
+pto.gate -->|more sections| site.smr
+pto.gate -->|all closed| pto.ks[Close the work statement] --> pto.accept[Acceptance and handover] --> pto.done(Site handed over)
+
+zak.p -.->|tender + drawings| tender.vk
+tender.kp -.->|quote / request| zak.p
+site.smr -.->|inspection| sk.osv
+sk.osv -.->|labels| pto.aosr

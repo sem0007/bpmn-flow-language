@@ -1,0 +1,9 @@
+flow LR
+pool comp "Loop and skip in one lane"
+  lane work "Operator"
+
+work.start(Start) --> work.a[Stage A] --> work.b[Stage B] --> work.c[Stage C]
+work.c --> work.g{Stage C accepted?}
+work.g -->|no, go back to A| work.a
+work.g -->|yes, skip D| work.done(Completed)
+work.b --> work.d[Stage D] --> work.done

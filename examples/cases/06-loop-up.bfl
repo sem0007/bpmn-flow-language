@@ -1,0 +1,9 @@
+flow LR
+pool comp "Loop with return upward"
+  lane top "Control"
+  lane bot "Execution"
+
+bot.start(Start) --> top.assign[Issue a task] --> bot.do[Perform the task]
+bot.do --> bot.g{Task done correctly?}
+bot.g -->|no, reassign| top.assign
+bot.g -->|yes, finish| bot.done(Completed)

@@ -1,0 +1,10 @@
+flow LR
+pool comp "Deep nested loop stack"
+  lane work "Operator"
+
+work.start(Start) --> work.a[Stage A] --> work.b[Stage B] --> work.c[Stage C] --> work.e[Stage D] --> work.g{Where was the error found?}
+work.g -->|error at stage D| work.e
+work.g -->|error at stage C| work.c
+work.g -->|error at stage B| work.b
+work.g -->|error at stage A| work.a
+work.g -->|no errors, finish| work.done(Completed)

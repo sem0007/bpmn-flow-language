@@ -1,0 +1,8 @@
+flow LR
+pool comp "Multiple terminals"
+  lane work "Operator"
+
+work.start(Start) --> work.check[Check the request] --> work.g{Request acceptable?}
+work.g -->|yes, proceed| work.do[Fulfill the request]
+work.g -->|no, abort| work.abort(Request aborted):terminate
+work.do --> work.done(Completed)

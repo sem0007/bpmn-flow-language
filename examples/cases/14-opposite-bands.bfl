@@ -1,0 +1,16 @@
+flow LR
+pool comp "Loops on both sides of one lane"
+  lane top "Top lane"
+  lane hub "Target lane"
+  lane bot "Bottom lane"
+
+hub.start(Start) --> hub.h1[Node H1] --> top.u1[Top 1] --> top.u2[Top 2]
+hub.h1 --> bot.d1[Bottom 1] --> bot.d2[Bottom 2]
+top.u2 --> top.gu{Return from top?}
+top.gu -->|no, repeat H1 from the top| hub.h1
+top.gu -->|no, repeat the start from the top| hub.start
+top.gu -->|yes, continue| hub.mid[Middle node]
+bot.d2 --> bot.gd{Return from bottom?}
+bot.gd -->|no, repeat H1 from the bottom| hub.h1
+bot.gd -->|no, repeat the start from the bottom| hub.start
+bot.gd -->|yes, continue| hub.done(Completed)

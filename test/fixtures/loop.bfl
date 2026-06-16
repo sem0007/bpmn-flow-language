@@ -1,0 +1,7 @@
+flow LR
+pool org "Organization"
+  lane main "Main"
+
+main.start(Start) --> main.work[Work] --> main.check{Done?}
+main.check -->|no| main.work
+main.check -->|yes| main.end(End)

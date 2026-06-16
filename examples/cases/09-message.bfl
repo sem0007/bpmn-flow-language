@@ -1,0 +1,16 @@
+flow LR
+pool comp "Message exchange"
+  lane sale "Sales"
+  lane fin  "Finance"
+pool client "Client" :blackbox
+pool vendor "Supplier" :blackbox
+
+sale.lead(Request received) --> sale.qual[Qualify the request] --> fin.invoice[Issue an invoice]
+fin.invoice --> fin.pay{Payment received?}
+fin.pay -->|yes, close| fin.close(Deal closed)
+fin.pay -->|no, remind| fin.invoice
+
+sale.lead -.->|receipt notice| client.c
+client.c -.->|payment confirmation| fin.pay
+sale.qual -.->|material request| vendor.v
+vendor.v -.->|shipping documents| fin.invoice

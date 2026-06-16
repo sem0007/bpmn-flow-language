@@ -1,0 +1,9 @@
+flow LR
+pool org "Organization"
+  lane work "Execution"
+  lane boss "Management"
+
+work.start(Start) --> boss.g{Decision?}
+boss.g -->|yes| work.a[Option A] --> work.join(Merge)
+boss.g -->|no| work.b[Option B] --> work.join
+work.join --> work.end(End)

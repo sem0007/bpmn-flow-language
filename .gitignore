@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.vite/
+coverage/
+
+# dev preview artifacts (tools/preview.ts, tools/gallery.ts)
+preview.svg
+preview.png
+preview.svg.png
+gallery.html

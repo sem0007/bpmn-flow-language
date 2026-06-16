@@ -1,0 +1,8 @@
+flow LR
+pool comp "Message crosses a flow"
+  lane top "Top lane"
+  lane bot "Bottom lane"
+pool ext "External participant" :blackbox
+
+top.start(Start) --> top.a[Task top] --> bot.b[Task bottom] --> bot.c[Final bottom]
+top.a -.->|notify downward| ext.e

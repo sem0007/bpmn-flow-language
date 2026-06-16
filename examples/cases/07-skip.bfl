@@ -1,0 +1,9 @@
+flow LR
+pool comp "Skipping stages"
+  lane work "Operator"
+
+work.start(Start) --> work.g{Full check required?}
+work.g -->|yes, check| work.t1[Initial check]
+work.g -->|no, skip the check| work.t3[Final processing]
+work.t1 --> work.t2[In-depth check] --> work.t3
+work.t3 --> work.done(Completed)

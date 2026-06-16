@@ -1,0 +1,109 @@
+flow LR
+pool comp "Manufacturing company"
+  lane sale   "Sales"
+  lane plan   "Planning"
+  lane proc   "Procurement"
+  lane wh     "Warehouse"
+  lane prod   "Production"
+  lane qc      "QA"
+  lane eng     "Designers"
+  lane log     "Logistics"
+  lane fin     "Finance"
+  lane legal   "Legal"
+  lane sup     "Support"
+  lane hr      "HR department"
+  lane it      "IT department"
+  lane proj    "Project office"
+  lane mgmt    "Management"
+pool client "Client / customer" :blackbox
+pool vendor "Material supplier" :blackbox
+
+sale.lead(Request received from the customer) --> sale.qual[Qualify the request and gather requirements] --> sale.route{Where to route the request by product type and sales channel?}
+sale.route -->|standard stock product from the warehouse| wh.pick[Pick finished goods from the warehouse]
+sale.route -->|made-to-order with a new design| eng.design[Develop design documents]
+sale.route -->|reorder of a previously made product| plan.reuse[Re-plan from the standard template]
+sale.route -->|buy components for resale without production| proc.buy[Buy components directly from the supplier]
+sale.route -->|large project contract with stages| proj.init[Initiate the project contract]
+sale.route -->|urgent order with priority shipment| log.express[Arrange express shipment]
+sale.route -->|request needs a legal review of the contract| legal.check[Legal review of the contract terms]
+sale.route -->|service request for an active product| sup.ticket[Register the service request]
+sale.route -->|request with special payment terms| fin.terms[Approve the deal terms]
+sale.route -->|non-standard request for management review| mgmt.review[Management reviews the non-standard request]
+
+eng.design --> eng.calc[Run strength calculations] --> eng.draft[Issue working drawings] --> eng.norm[Review the documentation]
+eng.norm --> eng.gate{Design documents passed review?}
+eng.gate -->|no, return for recalculation| eng.calc
+eng.gate -->|no, recall the drawings for rework| eng.draft
+eng.gate -->|no, a new design revision is needed from the start of the documentation| eng.design
+eng.gate -->|yes, documents approved and handed to planning| plan.bom[Build the bill of materials]
+
+plan.reuse --> plan.bom
+plan.bom --> plan.mrp[Calculate material requirements] --> plan.sched[Build the production schedule]
+plan.sched --> plan.check{Production schedule balanced against capacity?}
+plan.check -->|no, recalculate material requirements| plan.mrp
+plan.check -->|no, rebuild the bill of materials| plan.bom
+plan.check -->|no, return the design for manufacturability changes| eng.design
+plan.check -->|yes, schedule approved, hand to procurement| proc.req[Create material purchase requests]
+
+proc.req --> proc.rfq[Request quotes] --> proc.pick[Select a supplier] --> proc.po[Place an order with the supplier]
+proc.po --> proc.track{Materials delivered in full and on time?}
+proc.track -->|no, re-request quotes for the item| proc.rfq
+proc.track -->|no, reconsider the supplier choice| proc.pick
+proc.track -->|no, reissue the purchase order| proc.po
+proc.track -->|yes, materials accepted, register to warehouse| wh.recv[Receive and register materials]
+proc.buy --> proc.po
+
+wh.recv --> wh.store[Store materials in storage areas] --> wh.issue[Release materials to production]
+wh.pick --> wh.issue
+wh.issue --> prod.start[Start the production order]
+
+prod.start --> prod.op1[Preparation operation] --> prod.op2[Machining] --> prod.op3[Assemble units]
+prod.op3 --> prod.opgate{All routing operations completed without defects?}
+prod.opgate -->|no, redo the unit assembly| prod.op3
+prod.opgate -->|no, return to machining| prod.op2
+prod.opgate -->|no, redo the blank from the start of the route| prod.op1
+prod.opgate -->|yes, product ready for quality control| qc.inspect[Incoming inspection of finished product]
+
+qc.inspect --> qc.test[Bench-test the product] --> qc.verdict{Product quality check result?}
+qc.verdict -->|pass, record acceptance| qc.accept[Prepare acceptance documents]
+qc.verdict -->|repairable defect, return to production for rework| prod.op3
+qc.verdict -->|design defect, return to designers| eng.design
+qc.verdict -->|repeat the test after rig setup| qc.test
+qc.verdict -->|non-repairable defect, scrap the product| qc.scrap(Product scrapped as non-repairable):terminate
+
+qc.accept --> log.pack[Pack and label products] --> log.ship[Ship products to the customer]
+log.express --> log.ship
+log.ship --> fin.invoice[Issue a payment invoice]
+
+fin.terms --> fin.invoice
+fin.invoice --> fin.pay{Invoice paid?}
+fin.pay -->|no, send a reminder and re-invoice| fin.invoice
+fin.pay -->|no, hand the non-payment case to legal| legal.claim[Prepare a debt claim]
+fin.pay -->|yes, paid, close the deal| fin.close(Deal closed and paid)
+
+legal.check --> legal.contract[Prepare and approve the contract] --> sale.qual
+legal.claim --> legal.court{Debt settled out of court?}
+legal.court -->|yes, paid after the claim| fin.close
+legal.court -->|no, case sent to court| legal.lawsuit(Claim referred to court):terminate
+
+proj.init --> proj.plan[Schedule the project] --> proj.stage{Project stage completed and accepted?}
+proj.stage -->|no, continue work on the current stage| proj.plan
+proj.stage -->|yes, all stages done, move to production| plan.bom
+
+sup.ticket --> sup.diag[Diagnose the request] --> sup.fix{Can support close the request?}
+sup.fix -->|no, escalate to the IT department| it.incident[IT department handles the incident]
+sup.fix -->|yes, request resolved and closed| sup.done(Service request closed)
+
+it.incident --> it.deploy[Deploy the fix] --> hr.onboard[Train staff on the update]
+hr.onboard --> hr.done(Staff trained and cleared to work)
+
+mgmt.review --> mgmt.decide{Management's decision on the non-standard request?}
+mgmt.decide -->|approve and start as a project| proj.init
+mgmt.decide -->|approve as a custom-design order| eng.design
+mgmt.decide -->|reject the request as unprofitable| mgmt.reject(Request rejected by management)
+
+sale.lead -.->|notice that the request was accepted| client.c
+fin.invoice -.->|product invoice| client.c
+client.c -.->|payment and acceptance confirmation| fin.pay
+proc.po -.->|material supply order| vendor.v
+vendor.v -.->|material shipping documents| wh.recv

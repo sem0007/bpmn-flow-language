@@ -1,0 +1,9 @@
+flow LR
+pool comp "Nested loops"
+  lane work "Operator"
+
+work.start(Start) --> work.a[Stage A] --> work.b[Stage B] --> work.c[Stage C] --> work.d{Where was the error found?}
+work.d -->|error at stage C| work.c
+work.d -->|error at stage B| work.b
+work.d -->|error at stage A| work.a
+work.d -->|no errors, finish| work.done(Completed)

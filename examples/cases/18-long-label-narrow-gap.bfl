@@ -1,0 +1,7 @@
+flow LR
+pool comp "Long label in a narrow gap"
+  lane work "Operator"
+
+work.start(Start) --> work.g{Branch?}
+work.g -->|a very long branch label that is much wider than the text interval of the gap before the target| work.e(End)
+work.g -->|no| work.other[Other branch]

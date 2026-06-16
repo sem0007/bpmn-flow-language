@@ -1,0 +1,13 @@
+flow LR
+pool comp "Converge from both sides"
+  lane a "Lane A"
+  lane b "Lane B"
+  lane hub "Assembly"
+  lane d "Lane D"
+  lane e "Lane E"
+
+a.s1(Start A) --> a.t1[Source A] --> hub.join[Merge results]
+b.s2(Start B) --> b.t2[Source B] --> hub.join
+d.s4(Start D) --> d.t4[Source D] --> hub.join
+e.s5(Start E) --> e.t5[Source E] --> hub.join
+hub.join --> hub.done(Completed)

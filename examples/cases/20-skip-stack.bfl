@@ -1,0 +1,7 @@
+flow LR
+pool comp "Skip stack in one lane"
+  lane work "Operator"
+
+work.start(Start) --> work.a[Stage A] --> work.b[Stage B] --> work.c[Stage C] --> work.d[Stage D] --> work.e[Stage E] --> work.done(Completed)
+work.a --> work.c
+work.c --> work.e

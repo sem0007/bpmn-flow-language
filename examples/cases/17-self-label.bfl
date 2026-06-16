@@ -1,0 +1,7 @@
+flow LR
+pool comp "Label over its own line"
+  lane work "Operator"
+
+work.start(Start) --> work.a[Stage A] --> work.b[Stage B] --> work.c[Stage C] --> work.g{Stage check result?}
+work.g -->|no, go back to the very first stage A for full rework| work.a
+work.g -->|yes, finish the process| work.done(Completed)

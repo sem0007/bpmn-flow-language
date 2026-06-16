@@ -1,0 +1,8 @@
+flow LR
+pool comp "Loop in one lane"
+  lane work "Operator"
+
+work.start(Start) --> work.prep[Prepare a draft] --> work.review[Review the draft]
+work.review --> work.g{Draft accepted?}
+work.g -->|no, rework| work.prep
+work.g -->|yes, approve| work.done(Completed)

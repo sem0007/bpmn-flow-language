@@ -1,0 +1,49 @@
+flow LR
+pool ins "Insurance company"
+  lane cc     "Contact center"
+  lane reg    "Claim registration"
+  lane exp     "Review and assessment"
+  lane under  "Assessment and decision"
+  lane legal  "Legal department"
+  lane fin    "Finance and payouts"
+pool client "Policyholder / claimant" :blackbox
+pool garage "Partner service center" :blackbox
+pool bank   "Acquiring bank" :blackbox
+
+cc.call(Claim notification) --> cc.ident[Identify policy and client] --> cc.triage{Policy active and covers the case?}
+cc.triage -->|no, not covered| cc.deny(Reject the application):terminate
+cc.triage -->|yes, file the application| reg.intake[Receive the application and documents] --> reg.docs{Document set complete?}
+reg.docs -->|no, request the missing documents from the claimant| cc.ident
+reg.docs -->|yes, register the claim in the system| reg.case[Register the claim case] --> exp.assign[Assign an independent expert]
+
+exp.assign --> exp.inspect[Inspect the damaged property] --> exp.report[Prepare a damage assessment report] --> under.review{Claim decision category?}
+under.review -->|small claim within the limit, simplified settlement| fin.calc[Calculate the payout amount]
+under.review -->|large claim, in-depth check required| under.deep[In-depth review of the circumstances]
+under.review -->|clear signs of insurance fraud| legal.fraud[Investigate signs of fraud]
+
+under.deep --> under.fraudcheck{Signs of bad faith confirmed?}
+under.fraudcheck -->|yes, hand the case to legal| legal.fraud
+under.fraudcheck -->|no, a re-inspection is required| exp.inspect
+under.fraudcheck -->|no, circumstances confirmed and decision made| fin.calc
+
+legal.fraud --> legal.verdict{Fraud proven through due process?}
+legal.verdict -->|yes, fraud documented| legal.reject(Reasoned denial of the claim):terminate
+legal.verdict -->|no, no grounds for denial, return to assessment| exp.report
+
+fin.calc --> fin.approve{Payout amount approved by the underwriter?}
+fin.approve -->|no, recalculate with the comments| fin.calc
+fin.approve -->|yes, approve the payout| fin.method{Form of compensation?}
+fin.method -->|cash payout to the claimant's account| fin.pay[Transfer the payout]
+fin.method -->|repair at a partner station| fin.repair[Pay for the repair]
+fin.pay --> fin.settle{Payment processed by the bank?}
+fin.settle -->|no, payment declined, retry the transfer| fin.pay
+fin.settle -->|yes, payout made| fin.close(Claim settled)
+fin.repair --> fin.close
+
+cc.call -.->|request registration confirmation| client.c
+reg.case -.->|claim document set| client.c
+client.c -.->|extra details on request| reg.case
+fin.repair -.->|repair work order| garage.g
+garage.g -.->|completed-work report| fin.close
+fin.pay -.->|payment order for the payout| bank.b
+bank.b -.->|payment execution confirmation| fin.settle

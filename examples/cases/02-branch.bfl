@@ -1,0 +1,9 @@
+flow LR
+pool comp "Two-way branch"
+  lane work "Operator"
+
+work.start(Start) --> work.check[Check the request] --> work.g{Request valid?}
+work.g -->|yes, continue| work.ok[Fulfill the request]
+work.g -->|no, reject| work.bad[Reject the request]
+work.ok --> work.done(Completed)
+work.bad --> work.done

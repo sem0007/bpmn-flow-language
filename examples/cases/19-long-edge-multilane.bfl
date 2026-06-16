@@ -1,0 +1,12 @@
+flow LR
+pool comp "Long edge across lanes"
+  lane a "Lane A"
+  lane b "Lane B"
+  lane c "Lane C"
+  lane d "Lane D"
+
+a.start(Start) --> a.t1[Start A] --> d.target[Target in D]
+b.n1[Node B] --> b.n2[Node B2]
+c.n1[Node C] --> c.n2[Node C2]
+a.t1 --> b.n1
+a.t1 --> c.n1

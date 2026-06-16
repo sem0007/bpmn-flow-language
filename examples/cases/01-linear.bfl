@@ -1,0 +1,6 @@
+flow LR
+pool comp "Linear process"
+  lane work "Operator"
+
+work.start(Start) --> work.t1[Receive the request] --> work.t2[Process the request] --> work.t3[Prepare a response]
+work.t3 --> work.done(Completed)
