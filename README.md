@@ -104,6 +104,41 @@ top/bottom channel bands for loops, skips, and convergence. Design notes and the
 condition matrix live in [`spec/12-principles.md`](spec/12-principles.md) and
 [`spec/13-conditions.md`](spec/13-conditions.md).
 
+## MCP server
+
+BFL ships an [MCP](https://modelcontextprotocol.io) server (`mcp/server.ts`) that
+exposes the pipeline to AI agents and editors over stdio. It wraps the same headless
+pipeline — no separate logic.
+
+**Tools:**
+
+| Tool | Input | Does |
+|---|---|---|
+| `validate` | `{ bfl }` | Validates BFL; returns errors with line numbers **and concrete syntax advice**. |
+| `syntax_help` | — | Returns the BFL grammar cheat-sheet. |
+| `emit` | `{ bfl }` | Compiles BFL → BPMN 2.0 XML (or the error list). |
+| `view` | `{ bfl }` | Renders the BFL as an **interactive bpmn-js diagram and opens it in the browser** (starts the Vite app on first use). |
+
+**Run it:**
+
+```bash
+bun run mcp        # or: bun mcp/server.ts
+```
+
+**Register it** with an MCP client (Claude Code / Desktop / any MCP host) — a ready
+[`.mcp.json`](.mcp.json) is included:
+
+```json
+{
+  "mcpServers": {
+    "bpmn-bfl": { "command": "bun", "args": ["mcp/server.ts"] }
+  }
+}
+```
+
+Typical loop: `validate` your BFL → read the advice and fix it → `view` to open the
+live diagram in the browser.
+
 ## License
 
 [MIT](LICENSE).

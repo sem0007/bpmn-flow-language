@@ -8,19 +8,26 @@
     "type": "git",
     "url": "https://github.com/sem0007/bpmn-flow-language.git"
   },
+  "bin": {
+    "bpmn-bfl-mcp": "mcp/server.ts"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p mcp/tsconfig.json",
+    "mcp": "bun mcp/server.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
     "bpmn-js": "^17.11.1",
-    "bpmn-moddle": "^9.0.1"
+    "bpmn-moddle": "^9.0.1",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
     "typescript": "^5.6.3",
     "vite": "^6.0.3",
     "vitest": "^2.1.8"

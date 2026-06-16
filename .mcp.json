@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bpmn-bfl": {
+      "command": "bun",
+      "args": ["mcp/server.ts"]
+    }
+  }
+}

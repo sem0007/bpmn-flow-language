@@ -10,3 +10,6 @@ preview.svg
 preview.png
 preview.svg.png
 gallery.html
+
+# MCP server: transient input the `view` tool writes for the browser app
+mcp/view-input.bfl

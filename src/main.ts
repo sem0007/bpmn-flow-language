@@ -6,12 +6,12 @@ import './style.css';
 
 import { tokenize } from './bfl/lexer';
 import { parse } from './bfl/parser';
-import { resolve, validate } from './ir/model';
+import { resolve } from './ir/model';
 import { layout, type LayoutOptions } from './layout/layout';
 import { labelBounds } from './layout/routing';
 import { config } from './layout/config';
 import type { Geometry } from './layout/types';
-import { emit } from './bpmn/emit';
+import { runPipeline, asBflError } from './pipeline';
 import {
   renderTo,
   exportBpmn,
@@ -35,51 +35,8 @@ const cases = import.meta.glob('../examples/cases/*.bfl', {
   eager: true,
 }) as Record<string, string>;
 
-/** Result of a full pipeline run. `xml` present iff there were no errors. */
-interface PipelineResult {
-  xml?: string;
-  errors: BflError[];
-}
-
-/** Narrow an unknown thrown value to a BflError (has numeric `line`). */
-function asBflError(e: unknown): BflError {
-  if (e && typeof e === 'object' && 'line' in e && 'message' in e) {
-    const { line, message } = e as { line: unknown; message: unknown };
-    if (typeof line === 'number' && typeof message === 'string') {
-      return { line, message };
-    }
-  }
-  const message = e instanceof Error ? e.message : String(e);
-  return { line: 0, message };
-}
-
-/**
- * Full pipeline: BFL text → XML (+ errors). Pure, no DOM.
- * tokenize → parse → resolve → validate → layout → emit.
- * lexer/parser throw BflError; validate returns BflError[].
- * Any error → no xml, errors non-empty.
- */
-async function runPipeline(src: string, opts: LayoutOptions = {}): Promise<PipelineResult> {
-  let ir;
-  try {
-    const tokens = tokenize(src);
-    const ast = parse(tokens);
-    ir = resolve(ast);
-  } catch (e) {
-    return { errors: [asBflError(e)] };
-  }
-
-  const errors = validate(ir);
-  if (errors.length > 0) return { errors };
-
-  try {
-    const geom = layout(ir, opts);
-    const xml = await emit(ir, geom);
-    return { xml, errors: [] };
-  } catch (e) {
-    return { errors: [asBflError(e)] };
-  }
-}
+// Pipeline (runPipeline, asBflError) lives in src/pipeline.ts — headless, shared
+// with the MCP server. This file keeps only the browser/DOM glue.
 
 // ---- DOM wiring ---------------------------------------------------------
 
@@ -331,7 +288,27 @@ btnCoords.addEventListener('click', () => {
   coordsOut.select();
 });
 
-// Startup: load default example and render.
-input.value = defaultSource;
+// Startup: load source and render. When opened by the MCP `view` tool
+// (`?mcp=view`), read the BFL the server wrote to /mcp/view-input.bfl instead of
+// the default example. Falls back to the default if the fetch fails.
 btnExport.disabled = true;
-void onRender();
+
+async function startup(): Promise<void> {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('mcp') === 'view') {
+    try {
+      const res = await fetch('/mcp/view-input.bfl', { cache: 'no-store' });
+      if (res.ok) {
+        input.value = await res.text();
+        await onRender();
+        return;
+      }
+    } catch {
+      // fall through to default
+    }
+  }
+  input.value = defaultSource;
+  await onRender();
+}
+
+void startup();
